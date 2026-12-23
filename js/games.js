@@ -13,10 +13,21 @@ G.meet=async(c,F,W)=>{ const ws=W.words; F.total=ws.length+2; await F.intro('mee
   else { fx(W.meet==='door'?'creak':'magic'); p.classList.add('open'); await c.wait(420); }
   F.play.innerHTML=`<div class="meet"><button class="show pop" aria-label="${w.en}">${pic(w.id)}</button><div class="lab"><b dir="ltr" class="en">${w.en}</b><span>${w.he}</span></div><button class="go" id="said" hidden>${'אָמַרְתִּי!'}</button></div>`;
   burstOn($('.show'),16); fx('pop'); const again=()=>{anim($('.show'),'hop');return c.say('w_'+w.id)}; F.rep=again; on($('.show'),()=>{fx(pick(['boing','giggle','pop']));again()});
-  await c.say('m_'+w.id); await c.wait(250); F.tell(D.help.say); if(i<2) await c.say('sayit'); await again(); const b=$('#said'); b.hidden=false; anim(b,'pop');
-  await c.tap(b); F.good($('.show')); if(!P.words[w.id]) P.words[w.id]={s:0,n:0,ok:0,t:Date.now()}; F.step(); await c.wait(450); i++;
+  await c.say('m_'+w.id); await c.wait(250); F.tell(D.help.say); if(i<2) await c.say('sayit'); await again(); const b=$('#said'); const heard=self.Mic&&Mic.ready()&&await speak(c,F,w,again,i); if(!heard){ b.hidden=false; anim(b,'pop'); await c.tap(b); F.good($('.show')); } if(!P.words[w.id]) P.words[w.id]={s:0,n:0,ok:0,t:Date.now()}; if(heard==='ok') P.words[w.id].sp=(P.words[w.id].sp||0)+1; F.step(); await c.wait(450); i++;
   if(i===Math.ceil(ws.length/2)||i===ws.length){ const t=pick(ws.slice(i>5?Math.ceil(ws.length/2):0,i)); await findRound(c,F,t,3,ws.slice(0,i)); F.step(); } }
  F.errs=0; };
+
+/* the child says the word and the phone checks it (only where the microphone part is installed).
+   Two misses are enough: a small child is never stuck and never told "wrong". False = use the plain button */
+const MICI='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="24" rx="7" fill="currentColor"/><path d="M10 23a14 14 0 0028 0M24 37v7M16 44h16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
+async function speak(c,F,w,again,i){ const box=el(`<div class="micr"><button class="micb" aria-label="לְדַבֵּר"><i></i>${MICI}</button><button class="mics" id="skip">${'אַחַר כָּךְ'}</button></div>`); $('.meet').append(box); const b=$('.micb',box),sk=$('#skip',box); let tries=0,quiet=0; anim(b,'pop'); F.tell(D.help.mic); if(i<2) c.he(D.help.mic);
+ for(;;){ const go=await c.until(new Promise(r=>{ on(b,()=>r(1)); on(sk,()=>r(0)); })); Snd.stop(); if(!go){ box.remove(); return false; }
+  sk.hidden=true; b.disabled=true; b.classList.add('on'); fx('tap'); await c.wait(180); const r=await c.until(Mic.listen(w.id,{tries,live:c.live,level:v=>b.style.setProperty('--v',v.toFixed(2)),thinking:()=>{b.classList.remove('on');b.classList.add('think')}})); b.classList.remove('on','think'); b.style.setProperty('--v',0); b.disabled=false;
+  if(r==='denied'||r==='error'){ if(r==='denied') Mic.st='denied'; box.remove(); F.tell(D.help.say); return false; }
+  if(r==='ok'){ box.classList.add('yes'); F.good($('.show')); F.tell(D.help.micok); if(i%3===0) await c.he(D.help.micok); else await praise(c); box.remove(); return 'ok'; }
+  if(r==='quiet'){ if(++quiet>2){ box.remove(); F.tell(D.help.say); return false; } F.mood('wow'); F.tell(D.help.micquiet); await c.he(D.help.micquiet); }
+  else { if(++tries>1){ fx('pop'); F.mood('silly'); F.tell(D.help.micnice); await c.he(D.help.micnice); box.remove(); return 'tried'; } F.mood('silly'); F.tell(D.help.micno); await c.he(D.help.micno); await again(); }
+  sk.hidden=false; anim(b,'pop'); } }
 
 /* one listen and pick round */
 async function findRound(c,F,w,n,pool){ F.tell(D.help.find); const op=pool?shuf([w,...shuf(pool.filter(x=>x!==w)).slice(0,n-1)]):options(w.id,n); F.play.innerHTML=`<div class="cards n${op.length}">${op.map(x=>card(x)).join('')}</div>`; const els=$$('.card'); fx('whoosh'); const ask=()=>F.q(q=>q.say('w_'+w.id)); F.rep=ask; F.q(async q=>{await q.wait(250);await q.say('w_'+w.id)});

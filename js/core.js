@@ -11,7 +11,7 @@ const KEY='monsterish1';
 const Store={ d:{profiles:{},cur:null}, db:null, uid:null, t:{} };
 try{ const r=JSON.parse(localStorage.getItem(KEY)); if(r&&r.profiles) Store.d=r; }catch(e){}
 let P=null; // current player
-const DEF={he:1,sfx:1,music:1,silly:1,scare:1,unlock:0,limit:20};
+const DEF={he:1,sfx:1,music:1,silly:1,scare:1,mic:1,unlock:0,limit:20};
 const newPlayer=(name,look)=>({id:'p'+Date.now().toString(36)+rnd(1296).toString(36),name,look,bones:0,stars:{},words:{},letters:{},stories:{},mons:[],acc:[],wear:[],log:{},plays:{},made:null,daily:'',set:{...DEF},updated:Date.now()});
 function save(){ if(!P) return; P.updated=Date.now(); Store.d.profiles[P.id]=P; persist(P.id); }
 function persist(id){ try{localStorage.setItem(KEY,JSON.stringify(Store.d))}catch(e){} clearTimeout(Store.t[id]); Store.t[id]=setTimeout(()=>push(id),2500); }

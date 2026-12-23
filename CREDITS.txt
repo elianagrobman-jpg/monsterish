@@ -1,3 +1,4 @@
 Fonts: Rubik, Rubik Wet Paint, Andika (SIL Open Font License 1.1, https://openfontlicense.org)
 Some 3D pictures: Fluent Emoji, Copyright (c) Microsoft Corporation, MIT License (https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE)
 Voices are computer generated.
+Speech check: Moonshine tiny by Useful Sensors (MIT License), ONNX Runtime Web by Microsoft (MIT License).
