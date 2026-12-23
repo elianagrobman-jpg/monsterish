@@ -23,11 +23,18 @@ const MICI='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width
 async function speak(c,F,w,again,i){ const box=el(`<div class="micr"><button class="micb" aria-label="לְדַבֵּר"><i></i>${MICI}</button><button class="mics" id="skip">${'אַחַר כָּךְ'}</button></div>`); $('.meet').append(box); const b=$('.micb',box),sk=$('#skip',box); let tries=0,quiet=0; anim(b,'pop'); F.tell(D.help.mic); if(i<2) c.he(D.help.mic);
  for(;;){ const go=await c.until(new Promise(r=>{ on(b,()=>r(1)); on(sk,()=>r(0)); })); Snd.stop(); if(!go){ box.remove(); return false; }
   sk.hidden=true; b.disabled=true; b.classList.add('on'); fx('tap'); await c.wait(180); const r=await c.until(Mic.listen(w.id,{tries,live:c.live,level:v=>b.style.setProperty('--v',v.toFixed(2)),thinking:()=>{b.classList.remove('on');b.classList.add('think')}})); b.classList.remove('on','think'); b.style.setProperty('--v',0); b.disabled=false;
-  if(r==='denied'||r==='error'){ if(r==='denied') Mic.st='denied'; box.remove(); F.tell(D.help.say); return false; }
-  if(r==='ok'){ box.classList.add('yes'); F.good($('.show')); F.tell(D.help.micok); if(i%3===0) await c.he(D.help.micok); else await praise(c); box.remove(); return 'ok'; }
+  if(r==='denied'||r==='error'){ Mic.no=r; box.remove(); F.tell(D.help.say); return false; }
+  if(r==='ok'||r==='heard'){ box.classList.add('yes'); F.good($('.show')); F.tell(D.help.micok); if(i%3===0) await c.he(D.help.micok); else await praise(c); box.remove(); return r; }
   if(r==='quiet'){ if(++quiet>2){ box.remove(); F.tell(D.help.say); return false; } F.mood('wow'); F.tell(D.help.micquiet); await c.he(D.help.micquiet); }
   else { if(++tries>1){ fx('pop'); F.mood('silly'); F.tell(D.help.micnice); await c.he(D.help.micnice); box.remove(); return 'tried'; } F.mood('silly'); F.tell(D.help.micno); await c.he(D.help.micno); await again(); }
   sk.hidden=false; anim(b,'pop'); } }
+
+/* one word to say aloud, outside the first stage */
+async function sayRound(c,F,w,i){ F.play.innerHTML=`<div class="meet"><button class="show pop" aria-label="${w.en}">${pic(w.id)}</button><div class="lab"><b dir="ltr" class="en">${w.en}</b><span>${w.he}</span></div></div>`; fx('pop'); const again=()=>{anim($('.show'),'hop');return c.say('w_'+w.id)}; F.rep=again; on($('.show'),()=>{fx('pop');again()}); await c.wait(250); if(!i) await c.say('sayit'); await again();
+ const h=await speak(c,F,w,again,i); if(h==='ok'){ const p=P.words[w.id]=P.words[w.id]||{s:0,n:0,ok:0,t:Date.now()}; p.sp=(p.sp||0)+1; } await c.wait(300); return h; }
+/* two words before every other stage, so speaking is part of the whole game. "Later" skips both */
+async function sayFirst(c,F,W){ if(!(self.Mic&&Mic.ready())) return; let i=0; for(const w of order(W,2)){ if(!Mic.ready()||!await sayRound(c,F,w,i++)) break; } F.play.innerHTML=''; }
+async function Talk(c){ const F=frame(c,{bg:'#8a2f74',bg2:'#4a1a52',room:'party',he:D.help.mic,total:6}); let ws=shuf(seenWords()).slice(0,6).map(k=>D.word[k]); if(ws.length<6) ws=ws.concat(shuf(D.worlds[0].words.filter(w=>!ws.includes(w)))).slice(0,6); let i=0,n=0; for(const w of ws){ if(Mic.ready()&&await sayRound(c,F,w,i)) n++; F.step(); i++; if(!Mic.ready()){ toast('הַמִּיקְרוֹפוֹן לֹא עוֹבֵד. אֶפְשָׁר לְבַקֵּשׁ עֶזְרָה מֵהַהוֹרִים.'); await c.wait(3000); return goHome(); } } finish(c,{stars:n>4?3:n>2?2:1,bones:5,again:()=>show(Talk)}); }
 
 /* one listen and pick round */
 async function findRound(c,F,w,n,pool){ F.tell(D.help.find); const op=pool?shuf([w,...shuf(pool.filter(x=>x!==w)).slice(0,n-1)]):options(w.id,n); F.play.innerHTML=`<div class="cards n${op.length}">${op.map(x=>card(x)).join('')}</div>`; const els=$$('.card'); fx('whoosh'); const ask=()=>F.q(q=>q.say('w_'+w.id)); F.rep=ask; F.q(async q=>{await q.wait(250);await q.say('w_'+w.id)});

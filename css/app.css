@@ -240,3 +240,5 @@ body{background:var(--night)}#stage>*{animation:enter .35s}@keyframes enter{from
 @media(max-height:520px){.micr{position:absolute;inset-inline-end:16px;top:50%;transform:translateY(-50%)}}
 .micr{position:relative}.mics{position:absolute;inset-inline-start:calc(100% + 14px);top:50%;transform:translateY(-50%);white-space:nowrap;background:#0b1040a6;border-radius:99px;padding:.35em .9em}.mics[hidden]{visibility:hidden}.meet:has(.micr) .show{width:min(33vh,62vw)}
 @media(max-height:520px){.micr{position:absolute;inset-inline-end:26px;top:42%}.mics{inset-inline-start:auto;inset-inline-end:50%;transform:translateX(-50%);top:calc(100% + 14px)}.meet{position:relative}}
+.tkm{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:linear-gradient(#ff8fc4,#f0509b 60%,#d93683);color:#fff;box-shadow:var(--gel)}.dock .tkm svg{width:32px;height:32px}
+@media(max-width:560px){.dock:has(#tk){gap:2px;padding-inline:6px}.dock:has(#tk) button{width:clamp(48px,15.2vw,84px);font-size:13px}.dock:has(#tk) :is(img,svg,.tkm){width:42px;height:42px}.dock:has(#tk) .tkm svg{width:26px;height:26px}}
